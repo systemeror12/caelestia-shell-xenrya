@@ -7,6 +7,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.controls
 import qs.modules.launcher.services
+import qs.services
 
 Item {
     id: root
@@ -64,9 +65,10 @@ Item {
             const currentItem = list.currentList?.currentItem;
             if (currentItem) {
                 if (list.showWallpapers) {
-                    currentItem.accept();
+                    WorkspaceWallpapers.setWallpaper(currentItem.modelData.path);
+                    root.screenState.launcher = false;
                 } else if (text.startsWith(GlobalConfig.launcher.actionPrefix)) {
-                    if (text.startsWith(`${GlobalConfig.launcher.actionPrefix}calc `))
+                    if (typeof currentItem.onClicked === "function")
                         currentItem.onClicked();
                     else
                         currentItem.modelData.onClicked(list.currentList);
