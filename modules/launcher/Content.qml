@@ -6,8 +6,8 @@ import Caelestia.Config
 import Caelestia.I18n
 import qs.components
 import qs.components.controls
-import qs.modules.launcher.services
 import qs.services
+import qs.modules.launcher.services
 
 Item {
     id: root

@@ -5,8 +5,8 @@ import QtQuick.Layouts
 import Caelestia.Config
 import Caelestia.Models
 import Caelestia.Scheme
-import qs.modules.nexus.common
 import qs.services
+import qs.modules.nexus.common
 
 PageBase {
     id: root
