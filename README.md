@@ -119,10 +119,8 @@ sudo cmake --install build
 ```
 
 > [!TIP]
-> You can customise the installation location via the CMake flags `INSTALL_LIBDIR`, `INSTALL_QMLDIR`, and
-> `INSTALL_QSCONFDIR` for the libraries (e.g. the version helper), QML plugin, and Quickshell config directories
-> respectively. If you set the `INSTALL_LIBDIR` flag, the `CAELESTIA_LIB_DIR` variable must also be set to
-> the same directory in your system's environment.
+> You can customise the installation location via the CMake flags `INSTALL_QMLDIR` and
+> `INSTALL_QSCONFDIR` for the QML plugin and Quickshell config directories respectively.
 >
 > For example, installing to `~/.config/quickshell/caelestia` for easy local changes:
 >
@@ -164,7 +162,9 @@ The profile picture for the dashboard is read from the file `~/.face`. You can s
 or by manually copying or symlinking your image to the path.
 
 The wallpapers for the wallpaper switcher are read from `~/Pictures/Wallpapers`
-by default. To change it, modify `paths.wallpaperDir` in `~/.config/caelestia/shell.json`.
+by default. To change it, modify `paths.wallpapersDir` in `~/.config/caelestia/config.json`.
+The dynamic scheme's light/dark mode and flavour follow the wallpaper unless
+`scheme.smart.mode` or `scheme.smart.flavour` is set to `false` in the same file.
 
 To set the wallpaper, you can type `>wallpaper` in the launcher to open the wallpaper switcher.
 Alternatively, you can also use `caelestia wallpaper -f <path_to_wallpaper>` to set the wallpaper directly.
@@ -233,12 +233,12 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
 > - `dashboard`: `mediaUpdateInterval`, `resourceUpdateInterval`
 > - `general`: `apps.*`, `battery.*`, `idle.*`, `logo`
 > - `launcher`: `actionPrefix`, `actions`, `enableDangerousActions`, `favouriteApps`, `hiddenApps`, `specialPrefix`, `useFuzzy.*`, `vimKeybinds`
-> - `lock`: `enableFprint`, `enableHowdy`, `maxFprintTries`, `maxHowdyTries`, `triggerHowdyOnWake`
+> - `lock`: `enabled`, `enableFaceAuth`, `enableFprint`, `faceAuthProvider`, `maxFaceAuthTries`, `maxFprintTries`, `triggerFaceAuthOnWake`
 > - `nexus`: `networkRescanInterval`
 > - `notifs`: `actionOnClick`, `defaultExpireTimeout`, `expire`, `fullscreen`, `fullscreenExpireTimeout`
-> - `paths`: `lyricsDir`, `wallpaperDir`
-> - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `smartScheme`, `visualiserBars`, `weatherLocation`, `weatherUnits`
-> - `utilities`: `toasts.*`, `vpn.*`
+> - `paths`: `lyricsDir`
+> - `services`: `audioIncrement`, `brightnessIncrement`, `clockFormat`, `dataUnits`, `defaultPlayer`, `gpuType`, `lyricsBackend`, `maxVolume`, `playerAliases`, `sensorUnits`, `visualiserBars`, `weatherLocation`, `weatherUnits`
+> - `utilities`: `gameMode.*`, `toasts.*`, `vpn.*`
 >
 > </details>
 
@@ -499,7 +499,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "autoHide": true,
             "blur": false,
             "rounding": 1,
-            "spacing": 1
+            "spacing": 1,
+            "centerGap": 0.2
         },
         "workspaceWallpapers": {
             "enabled": false
@@ -656,7 +657,8 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     "border": {
         "thickness": 10,
         "rounding": 25,
-        "smoothing": 20
+        "smoothing": 20,
+        "screenRounding": 0
     },
     "dashboard": {
         "enabled": true,
@@ -693,7 +695,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
             "apps": false,
             "actions": false,
             "schemes": false,
-            "variants": false,
             "wallpapers": false
         },
         "actions": [
@@ -722,18 +723,10 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "dangerous": false
             },
             {
-                "name": "Variant",
-                "icon": "colors",
-                "description": "Change the current scheme variant",
-                "command": ["autocomplete", "variant"],
-                "enabled": true,
-                "dangerous": false
-            },
-            {
                 "name": "Random",
                 "icon": "casino",
                 "description": "Switch to a random wallpaper",
-                "command": ["caelestia", "wallpaper", "-r"],
+                "command": ["ipc", "wallpaper", "random"],
                 "enabled": true,
                 "dangerous": false
             },
@@ -797,7 +790,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "name": "Settings",
                 "icon": "settings",
                 "description": "Configure the shell",
-                "command": ["caelestia", "shell", "nexus", "open"],
+                "command": ["ipc", "nexus", "open"],
                 "enabled": true,
                 "dangerous": false
             }
@@ -805,13 +798,15 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     },
     "lock": {
         "enabled": true,
+        "hidden": false,
         "useWallpaper": false,
         "recolourLogo": true,
         "enableFprint": true,
         "maxFprintTries": 3,
-        "enableHowdy": true,
-        "maxHowdyTries": 3,
-        "triggerHowdyOnWake": true,
+        "enableFaceAuth": true,
+        "faceAuthProvider": "Howdy",
+        "maxFaceAuthTries": 3,
+        "triggerFaceAuthOnWake": true,
         "hideNotifs": false,
         "enableSessionControls": true
     },
@@ -825,6 +820,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "defaultExpireTimeout": 5000,
         "fullscreenExpireTimeout": 2000,
         "clearThreshold": 0.3,
+        "clearVelocity": 1000,
         "expandThreshold": 20,
         "actionOnClick": false,
         "groupPreviewNum": 3,
@@ -832,6 +828,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     },
     "osd": {
         "enabled": true,
+        "showOnHover": true,
         "hideDelay": 2000,
         "enableBrightness": true,
         "enableMicrophone": false
@@ -847,7 +844,6 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "audioIncrement": 0.1,
         "brightnessIncrement": 0.1,
         "maxVolume": 1.0,
-        "smartScheme": true,
         "defaultPlayer": "Spotify",
         "playerAliases": [
             { "from": "com.github.th_ch.youtube_music", "to": "YT Music" }
@@ -879,6 +875,7 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
     },
     "utilities": {
         "enabled": true,
+        "showOnHover": true,
         "maxToasts": 4,
         "toasts": {
             "fullscreen": "off",
@@ -935,10 +932,21 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
                 "id": "vpn",
                 "enabled": false
             }
-        ]
+        ],
+        "gameMode": {
+            "options": {
+                "animations:enabled": 0,
+                "decoration:blur:enabled": 0,
+                "decoration:shadow:enabled": 0,
+                "decoration:rounding": 0,
+                "general:gaps_in": 0,
+                "general:gaps_out": 0,
+                "general:border_size": 1,
+                "general:allow_tearing": 1
+            }
+        }
     },
     "paths": {
-        "wallpaperDir": "~/Pictures/Wallpapers",
         "lyricsDir": "~/Music/lyrics/",
         "sessionGif": "root:/assets/kurukuru.gif",
         "mediaGif": "root:/assets/bongocat.gif",
@@ -987,7 +995,6 @@ programs.caelestia = {
       { id = "bluetooth"; enabled = true; }
       { id = "battery"; enabled = false; }
     ];
-    paths.wallpaperDir = "~/Images";
   };
   cli = {
     enable = true; # Also add caelestia-cli to path
@@ -1033,7 +1040,8 @@ caelestia scheme set -n dynamic
 
 ### My wallpapers aren't showing up in the launcher!
 
-The launcher pulls wallpapers from `~/Pictures/Wallpapers` by default. You can change this in the config. Additionally,
+The launcher pulls wallpapers from `~/Pictures/Wallpapers` by default. You can change this via `paths.wallpapersDir` in
+`~/.config/caelestia/config.json`. Additionally,
 the launcher only shows an odd number of wallpapers at one time. If you only have 2 wallpapers, consider getting more
 (or just putting one).
 

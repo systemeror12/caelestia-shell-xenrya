@@ -2,6 +2,7 @@ import QtQuick
 import Caelestia.Config
 import Caelestia.Models
 import Caelestia.Multimedia
+import Caelestia.Scheme
 import Caelestia.State
 import qs.components
 import qs.components.effects
@@ -12,16 +13,6 @@ Item {
 
     required property FileSystemEntry modelData
     required property ScreenState screenState
-
-    // Enter accepts the current card through this too
-    function accept(): void {
-        const path = modelData.path;
-        // Hold the colours this card previews until path.txt loads, so the global scheme doesn't flash in between
-        if (Colours.scheme === "dynamic" && path === Wallpapers.previewPath && path !== Wallpapers.actualCurrent)
-            Wallpapers.previewColourLock = true;
-        Wallpapers.setWallpaper(path);
-        screenState.launcher = false;
-    }
 
     scale: 0.5
     opacity: 0
@@ -39,7 +30,10 @@ Item {
         id: stateLayer
 
         radius: Tokens.rounding.large
-        onClicked: root.accept()
+        onClicked: {
+            WorkspaceWallpapers.setWallpaper(root.modelData.path);
+            root.screenState.launcher = false;
+        }
     }
 
     Elevation {
@@ -60,7 +54,7 @@ Item {
 
         anchors.horizontalCenter: parent.horizontalCenter
         y: Tokens.padding.large
-        color: Colours.tPalette.m3surfaceContainer
+        color: Colours.tPalette.surfaceContainer
         radius: Tokens.rounding.large
 
         implicitWidth: Tokens.sizes.launcher.wallpaperWidth
@@ -69,7 +63,7 @@ Item {
         MaterialIcon {
             anchors.centerIn: parent
             text: "image"
-            color: Colours.tPalette.m3outline
+            color: Colours.tPalette.outline
             fontStyle: Tokens.font.icon.builders.extraLarge.scale(2).weight(Font.DemiBold).build()
         }
 
