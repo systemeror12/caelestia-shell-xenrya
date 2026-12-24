@@ -28,6 +28,7 @@ pw_stream* pw_stream_new_simple(
     return new pw_stream{ .events = events, .data = data };
 }
 
+// NOLINTNEXTLINE(misc-const-correctness) -- C signature must match libpipewire
 int pw_stream_connect(pw_stream* stream, pw_direction /*direction*/, uint32_t /*target_id*/, pw_stream_flags /*flags*/,
     const spa_pod** /*params*/, uint32_t /*n_params*/) {
     stream->events->state_changed(stream->data, PW_STREAM_STATE_PAUSED, PW_STREAM_STATE_STREAMING, nullptr);
@@ -35,6 +36,7 @@ int pw_stream_connect(pw_stream* stream, pw_direction /*direction*/, uint32_t /*
     return 0;
 }
 
+// NOLINTNEXTLINE(misc-const-correctness) -- C signature must match libpipewire
 void pw_stream_destroy(pw_stream* stream) {
     delete stream;
 }
@@ -42,13 +44,15 @@ void pw_stream_destroy(pw_stream* stream) {
 
 using caelestia::shell::services::AudioCollector;
 
+namespace {
+
 // A regression here deadlocks in unref(), which CTest reports as a timeout.
 class TestAudioCollector : public QObject {
     Q_OBJECT
 
 private slots:
-    void stopsWhileStreamIsStalled();
-    void stopsDuringStartup();
+    static void stopsWhileStreamIsStalled();
+    static void stopsDuringStartup();
 };
 
 void TestAudioCollector::stopsWhileStreamIsStalled() {
@@ -69,6 +73,8 @@ void TestAudioCollector::stopsDuringStartup() {
         g_streaming.acquire();
     }
 }
+
+} // namespace
 
 QTEST_GUILESS_MAIN(TestAudioCollector)
 
