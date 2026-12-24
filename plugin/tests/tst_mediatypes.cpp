@@ -13,9 +13,30 @@ using Qt::StringLiterals::operator""_ba;
 
 namespace {
 
-const QStringList k_videoFiles{ u"clip.avi"_s, u"clip.m4v"_s, u"clip.mkv"_s, u"clip.mov"_s, u"clip.mp4"_s,
-    u"clip.mpeg"_s, u"clip.mpg"_s, u"clip.ogv"_s, u"clip.webm"_s, u"clip.wmv"_s };
-const QStringList k_otherFiles{ u"archive.zip"_s, u"image.png"_s, u"notes.txt"_s, u"song.mp3"_s, u"source.ts"_s };
+QStringList videoFiles() {
+    return {
+        u"clip.avi"_s,
+        u"clip.m4v"_s,
+        u"clip.mkv"_s,
+        u"clip.mov"_s,
+        u"clip.mp4"_s,
+        u"clip.mpeg"_s,
+        u"clip.mpg"_s,
+        u"clip.ogv"_s,
+        u"clip.webm"_s,
+        u"clip.wmv"_s,
+    };
+}
+
+QStringList otherFiles() {
+    return {
+        u"archive.zip"_s,
+        u"image.png"_s,
+        u"notes.txt"_s,
+        u"song.mp3"_s,
+        u"source.ts"_s,
+    };
+}
 
 // Loading either of these lets MangoHud's Vulkan layer crash the shell
 bool mediaBackendLoaded() {
@@ -26,15 +47,13 @@ bool mediaBackendLoaded() {
     return libs.contains("/plugins/multimedia/"_ba) || libs.contains("/libvulkan.so"_ba);
 }
 
-} // namespace
-
 class TestMediaTypes : public QObject {
     Q_OBJECT
 
 private slots:
     void initTestCase();
     void videosFilterListsOnlyVideos();
-    void videoGlobsMatchVideoNames();
+    static void videoGlobsMatchVideoNames();
     void isVideoAcceptsOnlyVideos();
 
 private:
@@ -43,7 +62,8 @@ private:
 
 void TestMediaTypes::initTestCase() {
     QVERIFY(m_dir.isValid());
-    for (const auto& name : k_videoFiles + k_otherFiles) {
+    const auto files = videoFiles() + otherFiles();
+    for (const auto& name : files) {
         QFile file(m_dir.filePath(name));
         QVERIFY(file.open(QIODevice::WriteOnly));
     }
@@ -63,23 +83,29 @@ void TestMediaTypes::videosFilterListsOnlyVideos() {
         names << model.data(model.index(row), Qt::UserRole).value<QObject*>()->property("name").toString();
     names.sort();
 
-    QCOMPARE(names, k_videoFiles);
+    QCOMPARE(names, videoFiles());
 }
 
 void TestMediaTypes::videoGlobsMatchVideoNames() {
     const auto globs = util::media::videoGlobs();
-    for (const auto& name : k_videoFiles)
+    const auto videos = videoFiles();
+    for (const auto& name : videos)
         QVERIFY2(QDir::match(globs, name), qPrintable(name));
-    for (const auto& name : k_otherFiles)
+    const auto others = otherFiles();
+    for (const auto& name : others)
         QVERIFY2(!QDir::match(globs, name), qPrintable(name));
 }
 
 void TestMediaTypes::isVideoAcceptsOnlyVideos() {
-    for (const auto& name : k_videoFiles)
+    const auto videos = videoFiles();
+    for (const auto& name : videos)
         QVERIFY2(util::media::isVideo(m_dir.filePath(name)), qPrintable(name));
-    for (const auto& name : k_otherFiles)
+    const auto others = otherFiles();
+    for (const auto& name : others)
         QVERIFY2(!util::media::isVideo(m_dir.filePath(name)), qPrintable(name));
 }
+
+} // namespace
 
 QTEST_GUILESS_MAIN(TestMediaTypes)
 

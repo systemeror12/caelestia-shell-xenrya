@@ -51,35 +51,38 @@ private:
     Requests* m_requests;
 };
 
-} // namespace
-
 class TestVisualAnalyser : public QObject {
     Q_OBJECT
 
 public:
     static void initMain() {
-        static const QTemporaryDir s_cache;
+        static const QTemporaryDir k_cache;
         qputenv("QT_QPA_PLATFORM", "offscreen");
-        qputenv("XDG_CACHE_HOME", s_cache.path().toUtf8());
+        qputenv("XDG_CACHE_HOME", k_cache.path().toUtf8());
     }
 
 private slots:
     void init();
     void cleanup();
 
-    void neverOverlapsAsyncImages_data() { providerTypes(); }
+    // Qt Test requires the _data suffix
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    static void neverOverlapsAsyncImages_data() { providerTypes(); }
 
     void neverOverlapsAsyncImages();
 
-    void rapidSourceChanges_data() { providerTypes(); }
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    static void rapidSourceChanges_data() { providerTypes(); }
 
     void rapidSourceChanges();
 
-    void clearedWhilePending_data() { providerTypes(); }
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    static void clearedWhilePending_data() { providerTypes(); }
 
     void clearedWhilePending();
 
-    void destroyedWhilePending_data() { providerTypes(); }
+    // NOLINTNEXTLINE(readability-identifier-naming)
+    static void destroyedWhilePending_data() { providerTypes(); }
 
     void destroyedWhilePending();
 
@@ -99,7 +102,7 @@ void TestVisualAnalyser::providerTypes() {
 }
 
 void TestVisualAnalyser::init() {
-    QFETCH(QQmlImageProviderBase::ImageType, type);
+    QFETCH(const QQmlImageProviderBase::ImageType, type);
 
     m_requests.active = 0;
     m_requests.total = 0;
@@ -214,6 +217,8 @@ void TestVisualAnalyser::destroyedWhilePending() {
     QVERIFY(m_requests.total > 0);
     QCOMPARE(m_requests.overlaps.loadRelaxed(), 0);
 }
+
+} // namespace
 
 QTEST_MAIN(TestVisualAnalyser)
 
