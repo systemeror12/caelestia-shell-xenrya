@@ -14,3 +14,13 @@ target_link_libraries(tst_audiocollector PRIVATE
 )
 add_test(NAME tst_audiocollector COMMAND tst_audiocollector)
 set_tests_properties(tst_audiocollector PROPERTIES TIMEOUT 10)
+
+qt_add_executable(tst_storage tst_storage.cpp)
+target_link_libraries(tst_storage PRIVATE
+    Qt::Core
+    Qt::Qml
+    Qt::Test
+    caelestia-services
+)
+add_test(NAME tst_storage COMMAND tst_storage)
+set_tests_properties(tst_storage PROPERTIES TIMEOUT 30)
