@@ -21,8 +21,16 @@ struct VideoTypes {
 const VideoTypes& videoTypes() {
     static const VideoTypes k_types = [] {
         // QMediaFormat would load the FFmpeg backend and probe Vulkan just to list these
-        static constexpr std::array k_mimeTypes{ "video/mp4"_L1, "video/webm"_L1, "video/x-matroska"_L1,
-            "video/quicktime"_L1, "video/x-msvideo"_L1, "video/x-ms-wmv"_L1, "video/ogg"_L1, "video/mpeg"_L1 };
+        static constexpr std::array k_mimeTypes{
+            "video/mp4"_L1,
+            "video/webm"_L1,
+            "video/x-matroska"_L1,
+            "video/quicktime"_L1,
+            "video/x-msvideo"_L1,
+            "video/x-ms-wmv"_L1,
+            "video/ogg"_L1,
+            "video/mpeg"_L1,
+        };
 
         VideoTypes types;
         const QMimeDatabase db;
